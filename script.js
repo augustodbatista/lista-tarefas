@@ -1,87 +1,144 @@
-// Seleciona a nossa ul com a lista de tarefas no HTML
-const tarefas = document.getElementById("listaTarefas");
-// Faz uma requisição GET para a API externa para buscar todas as tarefas
-fetch("https://crudcrud.com/api/b991c05c8e4f480bb860e1d7dcf337f0/tarefas")
-.then(resposta => resposta.json()) // Converte o corpo da resposta em JSON
-.then((listaDeTarefas) => {
-    // Itera sobre cada tarefa da array
-    listaDeTarefas.forEach(tarefa => {
-        // Cria um novo elemento de lista (<li>) para cada tarefa
-        const item = document.createElement("li");
-        item.dataset.id = tarefa._id; // 👈 armazena o ID no <li>
+// ==================== CONFIG ====================
+const API_BASE = "https://crudcrud.com/api/d8559895f79c4a5d9f3899b9807dc87c/clientes"; 
 
-        const texto = document.createElement("span");
-        texto.textContent = tarefa.descricao;
 
-        const botao = document.createElement("button");
-        botao.textContent = "X";
-        botao.setAttribute("data-action", "delete"); // 👈 marca que é botão de excluir
+// ==================== ELEMENTOS =================
+const form = document.getElementById("formCliente");
+const nomeInput = document.getElementById("nome");
+const emailInput = document.getElementById("email");
+const tbody = document.getElementById("tabelaClientes");
+const btnRecarregar = document.getElementById("btnRecarregar");
+const estadoVazio = document.getElementById("estadoVazio");
+const toast = document.getElementById("toast");
 
-        item.appendChild(texto);
-        item.appendChild(botao);
-        //Adiciona o novo item à lista de tarefas no HTML
-        tarefas.appendChild(item);   
-    }); 
-    });
-// Adiciona um ouvinte de evento de click no botão "adicionar"
-document.getElementById("add").addEventListener("click", ()=>{
-    // Pega a descriçao que o usuário adicionou no input com ID tarefa
-    const descricao = document.getElementById("tarefa").value;
-    
-    // Faz uma requisição POST para a API externa para criar a tarefa
-    fetch("https://crudcrud.com/api/b991c05c8e4f480bb860e1d7dcf337f0/tarefas", {
-        // Definido como POST, mas podemos usar GET, POST, UPDATE e DELETE
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        // Convertemos um objeto JS para um string JSON e passamos no corpo
-        body: JSON.stringify({descricao: descricao})
-    })
-    .then(resposta => resposta.json())
-    .then((tarefa) =>{
-        // Cria um novo elemento de lista (<li>) para cada tarefa
-          const item = document.createElement("li");
-        item.dataset.id = tarefa._id; // 👈 armazena o ID no <li>
+// ==================== HELPERS ===================
+function mostrarToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add("show");
+  setTimeout(() => toast.classList.remove("show"), 1800);
+}
 
-        const texto = document.createElement("span");
-        texto.textContent = tarefa.descricao;
+function criarLinhaDOM(cliente) {
+  const tr = document.createElement("tr");
+  tr.dataset.id = cliente._id;
 
-        const botao = document.createElement("button");
-        botao.textContent = "X";
-        botao.setAttribute("data-action", "delete"); // 👈 marca que é botão de excluir
+  const tdNome = document.createElement("td");
+  tdNome.textContent = cliente.nome ?? "";
 
-        item.appendChild(texto);
-        item.appendChild(botao);
-        //Adiciona o novo item à lista de tarefas no HTML
-        tarefas.appendChild(item);   
-    }); 
-    });
+  const tdEmail = document.createElement("td");
+  tdEmail.textContent = cliente.email ?? "";
 
-const API_BASE = "https://crudcrud.com/api/b991c05c8e4f480bb860e1d7dcf337f0/tarefas";
-const ulTarefas = document.getElementById("listaTarefas");
-ulTarefas.addEventListener("click", async (e) => {
-    const btn = e.target;
-    if (!(btn instanceof HTMLButtonElement)) return;
-    if (btn.getAttribute("data-action") !== "delete") return;
+  const tdAcoes = document.createElement("td");
+  tdAcoes.className = "col-acoes";
 
-    const li = btn.closest("li");
-    const id = li?.dataset.id;
-    if (!id) return;
+  const btnExcluir = document.createElement("button");
+  btnExcluir.type = "button";
+  btnExcluir.className = "btn-danger";
+  btnExcluir.textContent = "Excluir";
+  btnExcluir.setAttribute("data-action", "delete");
 
-    // (Opcional) confirmação
-  const ok = confirm("Excluir esta tarefa?");
+  tdAcoes.appendChild(btnExcluir);
+  tr.appendChild(tdNome);
+  tr.appendChild(tdEmail);
+  tr.appendChild(tdAcoes);
+
+  return tr;
+}
+
+function renderLista(lista) {
+  tbody.innerHTML = "";
+  if (!lista || lista.length === 0) {
+    estadoVazio.hidden = false;
+    return;
+  }
+  estadoVazio.hidden = true;
+  lista.forEach((cli) => tbody.appendChild(criarLinhaDOM(cli)));
+}
+
+// ==================== API =======================
+async function carregarClientes() {
+  try {
+    const resp = await fetch(API_BASE);
+    if (!resp.ok) throw new Error(`GET ${resp.status}`);
+    const dados = await resp.json();
+    renderLista(dados);
+  } catch (e) {
+    console.error(e);
+    mostrarToast("Falha ao carregar clientes.");
+  }
+}
+
+async function salvarCliente({ nome, email }) {
+  const payload = { nome, email };
+  const resp = await fetch(API_BASE, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!resp.ok) throw new Error(`POST ${resp.status}`);
+  return resp.json(); // retorna o objeto criado (com _id)
+}
+
+async function excluirCliente(id) {
+  const resp = await fetch(`${API_BASE}/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
+  if (!resp.ok && resp.status !== 404) {
+    throw new Error(`DELETE ${resp.status}`);
+  }
+}
+
+// ==================== EVENTOS ===================
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const nome = (nomeInput.value || "").trim();
+  const email = (emailInput.value || "").trim();
+
+  if (!nome || !email) {
+    mostrarToast("Preencha nome e e-mail.");
+    return;
+  }
+
+  try {
+    const criado = await salvarCliente({ nome, email });
+    tbody.appendChild(criarLinhaDOM(criado));
+    estadoVazio.hidden = true;
+    form.reset();
+    nomeInput.focus();
+    mostrarToast("Cliente cadastrado!");
+  } catch (e) {
+    console.error(e);
+    mostrarToast("Falha ao salvar.");
+  }
+});
+
+btnRecarregar.addEventListener("click", carregarClientes);
+
+// Delegação: clique no botão Excluir
+tbody.addEventListener("click", async (e) => {
+  const btn = e.target;
+  if (!(btn instanceof HTMLButtonElement)) return;
+  if (btn.getAttribute("data-action") !== "delete") return;
+
+  const tr = btn.closest("tr");
+  const id = tr?.dataset.id;
+  if (!id) return;
+
+  const ok = confirm("Excluir este cliente?");
   if (!ok) return;
 
   btn.disabled = true;
   try {
-    const resp = await fetch(`${API_BASE}/${encodeURIComponent(id)}`, { method: "DELETE" });
-    // 200/204 = ok; 404 = já não existe (pode remover da UI mesmo assim)
-    if (!resp.ok && resp.status !== 404) throw new Error(`DELETE ${resp.status}`);
-    li.remove();
-  } catch (err) {
-    console.error(err);
+    await excluirCliente(id);
+    tr.remove();
+    if (tbody.children.length === 0) estadoVazio.hidden = false;
+    mostrarToast("Cliente excluído.");
+  } catch (e2) {
+    console.error(e2);
     btn.disabled = false;
-    alert("Não foi possível excluir. Tente novamente.");
+    mostrarToast("Falha ao excluir.");
   }
 });
+
+// ==================== INICIALIZAÇÃO =============
+carregarClientes();

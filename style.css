@@ -1,111 +1,88 @@
-/* ============================
-   Estilos Globais
-============================ */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+/* Reset/Globais */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg1: #0f1020;
+  --bg2: #1d1e36;
+  --card: #ffffff;
+  --txt: #222;
+  --muted: #666;
+  --primary: #2563eb;
+  --primary-hover: #1e4fd1;
+  --danger: #e11d48;
+  --danger-hover: #be123c;
+  --radius: 14px;
+  --shadow: 0 10px 25px rgba(0,0,0,.2);
 }
 
-body {
-  background: linear-gradient(135deg, #6a11cb, #2575fc);
-  min-height: 100vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+html, body {
+  height: 100%;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  color: var(--txt);
+  background: radial-gradient(1000px 600px at 20% 10%, #2b2c59 0%, #15162e 45%, #070719 100%);
 }
 
-/* ============================
-   Container Principal
-============================ */
-main {
-  background-color: #ffffff;
-  width: 90%;
-  max-width: 400px;
-  padding: 20px;
-  border-radius: 12px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+.card {
+  width: min(960px, 92vw);
+  margin: 48px auto;
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: var(--shadow);
 }
 
-h2 {
-  text-align: center;
-  margin-bottom: 15px;
-  color: #333;
+h1 { font-size: 1.6rem; margin-bottom: 16px; }
+h2 { font-size: 1.2rem; }
+
+form { display: grid; gap: 12px; margin-bottom: 18px; }
+.grid-2 { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
+label span { display: block; font-size: .9rem; margin-bottom: 6px; color: var(--muted); }
+
+input {
+  width: 100%; padding: 10px 12px; font-size: 1rem;
+  border: 1px solid #e5e7eb; border-radius: 10px; outline: none;
+}
+input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,.15); }
+
+button {
+  padding: 10px 14px; border: 0; border-radius: 10px; cursor: pointer;
+  background: var(--primary); color: white; font-weight: 600;
+}
+button:hover { background: var(--primary-hover); }
+
+.lista { margin-top: 8px; }
+.toolbar {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;
+}
+#btnRecarregar { width: 42px; aspect-ratio: 1; font-size: 18px; padding: 0; }
+
+.table-wrap { overflow: auto; border: 1px solid #eee; border-radius: 12px; }
+table { width: 100%; border-collapse: collapse; }
+thead th {
+  text-align: left; background: #f6f7fb; color: #111827; font-weight: 700;
+  padding: 12px; border-bottom: 1px solid #eee;
+}
+tbody td { padding: 12px; border-bottom: 1px solid #f0f0f0; vertical-align: middle; }
+tbody tr:hover { background: #fafafa; }
+.col-acoes { width: 120px; }
+
+.btn-danger {
+  background: var(--danger);
+}
+.btn-danger:hover {
+  background: var(--danger-hover);
 }
 
-/* ============================
-   Formulário
-============================ */
-form {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 15px;
+.muted { color: var(--muted); padding: 12px; }
+
+/* Toast */
+#toast {
+  position: fixed; left: 50%; bottom: 24px; translate: -50% 0;
+  background: #111827; color: #fff; padding: 10px 14px; border-radius: 10px;
+  opacity: 0; pointer-events: none; transition: opacity .25s ease;
+  box-shadow: 0 10px 20px rgba(0,0,0,.35); font-size: .95rem;
 }
+#toast.show { opacity: 1; }
 
-form input[type="text"] {
-  flex: 1;
-  padding: 8px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  font-size: 14px;
-}
-
-form button {
-  padding: 8px 12px;
-  background-color: #2575fc;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: background 0.3s ease;
-}
-
-form button:hover {
-  background-color: #b6c8e9;
-}
-
-/* ============================
-   Lista de Tarefas
-============================ */
-ul#listaTarefas {
-  list-style: none;
-}
-
-ul#listaTarefas li {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background-color: #f1f1f1;
-  padding: 8px 10px;
-  border-radius: 6px;
-  margin-bottom: 8px;
-  font-size: 14px;
-}
-
-ul#listaTarefas li button {
-  background-color: #e74c3c;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  padding: 4px 8px;
-  cursor: pointer;
-  transition: background 0.3s ease;
-}
-
-ul#listaTarefas li button:hover {
-  background-color: #c0392b;
-}
-
-/* ============================
-   Responsividade
-============================ */
-@media (max-width: 400px) {
-  form {
-    flex-direction: column;
-  }
-
-  form button {
-    width: 100%;
-  }
+@media (max-width: 680px) {
+  .grid-2 { grid-template-columns: 1fr; }
 }
